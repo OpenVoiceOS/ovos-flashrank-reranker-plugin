@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a3](https://github.com/OpenVoiceOS/ovos-flashrank-reranker-plugin/tree/0.0.3a3) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-flashrank-reranker-plugin/compare/0.0.3a2...0.0.3a3)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#23](https://github.com/OpenVoiceOS/ovos-flashrank-reranker-plugin/pull/23) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a2](https://github.com/OpenVoiceOS/ovos-flashrank-reranker-plugin/tree/0.0.3a2) (2026-12-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-flashrank-reranker-plugin/compare/0.0.3a1...0.0.3a2)
