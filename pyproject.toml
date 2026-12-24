@@ -22,7 +22,7 @@ dependencies = [
     "quebra-frases",
     "flashrank>=0.2.8",
     # flashrank imports AddedToken from the tokenizers top level, which 1.0 removes
-    "tokenizers<1",
+    "tokenizers<2",
 ]
 
 [project.optional-dependencies]
