@@ -1,123 +1,82 @@
-# FlashRankMultipleChoiceSolver for OVOS
+# FlashRank Reranker Plugin for OVOS
 
-The `FlashRankMultipleChoiceSolver` plugin is designed for the Open Voice OS (OVOS) platform to help select the best
-answer to a question from a list of options. This plugin utilizes the FlashRank library to evaluate and rank
-multiple-choice answers based on their relevance to the given query.
+<!-- agent-hint
+covers: what the plugin does, install, Common Query configuration, one Python example
+source: ovos_flashrank_solver/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-## Features
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) plugin ranks candidate answers against a question with [FlashRank](https://github.com/PrithivirajDamodaran/FlashRank) models. The [Common Query pipeline](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin) uses it to select the best answer from the skills that reply. The package also has an evidence solver, which finds a sentence in a text, and a summarizer.
 
-- **Rerank Options**: Reranks a list of options based on their relevance to the query.
-- **Customizable Model**: Allows the use of different ranking models.
-- **Seamless Integration**: Designed to work with OVOS plugin manager.
+## Install
 
-ReRanking is a technique used to refine a list of potential answers by evaluating their relevance to a given query.
-This process is crucial in scenarios where multiple options or responses need to be assessed to determine the most
-appropriate one.
+```bash
+uv pip install --prerelease=allow ovos-flashrank-reranker-plugin
+```
 
-In retrieval chatbots, ReRanking helps in selecting the best answer from a set of retrieved documents or options,
-enhancing the accuracy of the response provided to the user.
+Use `--prerelease=allow`. The `min_conf` filter and a reading-comprehension entry point that loads are in prereleases only.
+
+Run the command in the environment that runs OpenVoiceOS. Then restart OpenVoiceOS. FlashRank stores the models in `/tmp`. When the model is not there, FlashRank downloads it, so that load needs a network connection. This includes the first load after the system clears `/tmp`.
+
+For Common Query, you also need the `ovos-common-query-pipeline-plugin` package and at least one Common Query skill.
 
 ## Configuration
 
-`MultipleChoiceSolver` are integrated into the OVOS Common Query framework, where they are used to select the most
-relevant answer from a set of multiple skill responses.
+The Common Query pipeline selects this plugin by default. This `mycroft.conf` block sets the same value and gives the plugin its own settings:
 
 ```json
-"common_query": {
-  "reranker": "ovos-flashrank-reranker-plugin",
-  "ignore_skill_scores": true,
-  "ovos-flashrank-reranker-plugin": {"model": "ms-marco-TinyBERT-L-2-v2"}
+{
+  "intents": {
+    "ovos-common-query-pipeline-plugin": {
+      "reranker": "ovos-flashrank-reranker-plugin",
+      "ovos-flashrank-reranker-plugin": {
+        "min_conf": null
+      }
+    }
+  }
 }
 ```
 
-> NOTE: enabling this on a raspberry pi will introduce up to 1 second of extra latency in common query pipeline
+The default `intents.pipeline` list does not contain Common Query. Add `ovos-common-query-pipeline-plugin` to that list, before the fallback stages. Keep the other entries of the list.
 
-### Available Models
+The plugin reads these keys from the object with its own name:
 
-Below is the list of models supported as of now, by default `ms-marco-MultiBERT-L-12` is used due to being multilingual:
+| Key | Default | Effect |
+| :--- | :--- | :--- |
+| `model` | `ms-marco-MultiBERT-L-12` | The name of the FlashRank model. FlashRank says not to use the default model for English. |
+| `min_conf` | `null` | The plugin removes each answer with a score below this value. `null` and `0` keep all answers. |
 
-| Model Name                                       | Description                                                                                                                                                                                                                                                                                                                                                                    |
-|--------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ms-marco-TinyBERT-L-2-v2`             | [Model card](https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L-2) Trained on the MS Marco Passage Ranking task. This model encodes queries and ranks passages retrieved from large-scale datasets like MS MARCO, focusing on machine reading comprehension and passage ranking.                                                                                         |
-| `ms-marco-MiniLM-L-12-v2`                        | [Model card](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-12-v2) Trained on MS MARCO Passage Ranking, it performs well for Information Retrieval tasks, encoding queries and sorting passages. It offers high performance with a lower documents per second rate compared to other versions.                                                                         |
-| `ms-marco-MultiBERT-L-12` (default)                        | Multi-lingual, [supports 100+ languages](https://github.com/google-research/bert/blob/master/multilingual.md#list-of-languages)                                                                                                                                                                                                                                                |
-| `ce-esci-MiniLM-L12-v2`                          | [FT on Amazon ESCI dataset](https://github.com/amazon-science/esci-data) Fine-tuned on the Amazon ESCI dataset, which includes queries in English, Japanese, and Spanish. Designed for semantic search and ranking, this model maps sentences and paragraphs to a 384-dimensional vector space, useful for tasks like clustering and product search in a multilingual context. |
-| `rank-T5-flan` | [Model card](https://huggingface.co/bergum/rank-T5-flan) Best non cross-encoder reranker                                                                                                                                                                                                                                                                                                                       |
-| `rank_zephyr_7b_v1_full` (4-bit-quantised GGUF)  | A 7B parameter GPT-like model fine-tuned on task-specific listwise reranking data. It is the state-of-the-art open-source reranking model for several datasets                                                                                                                                                                                                                 |
+See [Models and score threshold](docs/models.md) before you select a value.
 
-## Standalone Usage
-
-#### FlashRankMultipleChoiceSolver
-
-FlashRankMultipleChoiceSolver is designed to select the best answer to a question from a list of options.
-
-In the context of retrieval chatbots, FlashRankMultipleChoiceSolver is useful for scenarios where a user query results
-in a list of predefined answers or options.
-The solver ranks these options based on their relevance to the query and selects the most suitable one.
+## Example
 
 ```python
 from ovos_flashrank_solver import FlashRankMultipleChoiceSolver
 
-solver = FlashRankMultipleChoiceSolver()
-a = solver.rerank("what is the speed of light", [
+solver = FlashRankMultipleChoiceSolver({"model": "ms-marco-TinyBERT-L-2-v2"})
+answer = solver.select_answer("what is the speed of light", [
     "very fast", "10m/s", "the speed of light is C"
 ])
-print(a)
-# 2024-07-22 15:03:10.295 - OVOS - __main__:load_corpus:61 - DEBUG - indexed 3 documents
-# 2024-07-22 15:03:10.297 - OVOS - __main__:retrieve_from_corpus:70 - DEBUG - Rank 1 (score: 0.7198746800422668): the speed of light is C
-# 2024-07-22 15:03:10.297 - OVOS - __main__:retrieve_from_corpus:70 - DEBUG - Rank 2 (score: 0.0): 10m/s
-# 2024-07-22 15:03:10.297 - OVOS - __main__:retrieve_from_corpus:70 - DEBUG - Rank 3 (score: 0.0): very fast
-# [(0.7198747, 'the speed of light is C'), (0.0, '10m/s'), (0.0, 'very fast')]
-
-# NOTE: select_answer is part of the MultipleChoiceSolver base class and uses rerank internally
-a = solver.select_answer("what is the speed of light", [
-    "very fast", "10m/s", "the speed of light is C"
-])
-print(a)  # the speed of light is C
+print(answer)  # the speed of light is C
 ```
 
-#### FlashRankEvidenceSolverPlugin
+## Documentation
 
-FlashRankEvidenceSolverPlugin is designed to extract the most relevant sentence from a text passage that answers a given
-question. This plugin uses the FlashRank algorithm to evaluate and rank sentences based on their relevance to the query.
+| Page | What you get there |
+| :--- | :--- |
+| [Common Query](docs/common-query.md) | How the pipeline uses the plugin, its filters and its log lines |
+| [Models and score threshold](docs/models.md) | How to select a model and a `min_conf` value |
+| [Solvers in Python](docs/solvers.md) | The solver classes, their keys and their methods |
+| [OVOS technical manual: Common Query pipeline](https://openvoiceos.github.io/beta-technical-manual/cq-pipeline/) | The pipeline that runs this plugin |
 
-In text extraction and machine comprehension tasks, FlashRankEvidenceSolverPlugin enables the identification of specific
-sentences within a larger body of text that directly address a user's query.
+## Credits
 
-For example, in a scenario where a user queries about the number of rovers exploring Mars, FlashRankEvidenceSolverPlugin
-scans the provided text passage, ranks sentences based on their relevance, and extracts the most informative sentence.
+![image](https://github.com/user-attachments/assets/809588a2-32a2-406c-98c0-f88bf7753cb4)
 
-```python
-from ovos_flashrank_solver import FlashRankEvidenceSolverPlugin
+This work was sponsored by VisioLab, part of [Royal Dutch Visio](https://visio.org/). Royal Dutch Visio is a test, education, and research center for innovative assistive technology for blind and visually impaired people and professionals. It explores technological developments in voice, VR, and AI, and shares the resulting knowledge with everyone.
 
-config = {
-    "lang": "en-us",
-    "min_conf": 0.4,
-    "n_answer": 1
-}
-solver = FlashRankEvidenceSolverPlugin(config)
+## License
 
-text = """Mars is the fourth planet from the Sun. It is a dusty, cold, desert world with a very thin atmosphere. 
-Mars is also a dynamic planet with seasons, polar ice caps, canyons, extinct volcanoes, and evidence that it was even more active in the past.
-Mars is one of the most explored bodies in our solar system, and it's the only planet where we've sent rovers to roam the alien landscape. 
-NASA currently has two rovers (Curiosity and Perseverance), one lander (InSight), and one helicopter (Ingenuity) exploring the surface of Mars.
-"""
-query = "how many rovers are currently exploring Mars"
-answer = solver.get_best_passage(evidence=text, question=query)
-print("Query:", query)
-print("Answer:", answer)
-# 2024-07-22 15:05:14.209 - OVOS - __main__:load_corpus:61 - DEBUG - indexed 5 documents
-# 2024-07-22 15:05:14.209 - OVOS - __main__:retrieve_from_corpus:70 - DEBUG - Rank 1 (score: 1.39238703250885): NASA currently has two rovers (Curiosity and Perseverance), one lander (InSight), and one helicopter (Ingenuity) exploring the surface of Mars.
-# 2024-07-22 15:05:14.210 - OVOS - __main__:retrieve_from_corpus:70 - DEBUG - Rank 2 (score: 0.38667747378349304): Mars is one of the most explored bodies in our solar system, and it's the only planet where we've sent rovers to roam the alien landscape.
-# 2024-07-22 15:05:14.210 - OVOS - __main__:retrieve_from_corpus:70 - DEBUG - Rank 3 (score: 0.15732118487358093): Mars is the fourth planet from the Sun.
-# 2024-07-22 15:05:14.210 - OVOS - __main__:retrieve_from_corpus:70 - DEBUG - Rank 4 (score: 0.10177625715732574): Mars is also a dynamic planet with seasons, polar ice caps, canyons, extinct volcanoes, and evidence that it was even more active in the past.
-# 2024-07-22 15:05:14.210 - OVOS - __main__:retrieve_from_corpus:70 - DEBUG - Rank 5 (score: 0.0): It is a dusty, cold, desert world with a very thin atmosphere.
-# Query: how many rovers are currently exploring Mars
-# Answer: NASA currently has two rovers (Curiosity and Perseverance), one lander (InSight), and one helicopter (Ingenuity) exploring the surface of Mars.
-
-```
-
-In this example, `FlashRankEvidenceSolverPlugin` effectively identifies and retrieves the most relevant sentence from
-the provided text that answers the query about the number of rovers exploring Mars.
-This capability is essential for applications requiring information extraction from extensive textual content, such as
-automated research assistants or content summarizers.
+MIT, as `pyproject.toml` declares.
