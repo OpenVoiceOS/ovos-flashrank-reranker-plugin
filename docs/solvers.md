@@ -64,12 +64,11 @@ solver = FlashRankEvidenceSolverPlugin({"model": "ms-marco-TinyBERT-L-2-v2"})
 text = """Mars is the fourth planet from the Sun. It is a dusty, cold, desert world with a very thin atmosphere.
 Mars is also a dynamic planet with seasons, polar ice caps, canyons, extinct volcanoes, and evidence that it was even more active in the past.
 Mars is one of the most explored bodies in our solar system, and it's the only planet where we've sent rovers to roam the alien landscape.
-NASA currently has two rovers (Curiosity and Perseverance), one lander (InSight), and one helicopter (Ingenuity) exploring the surface of Mars.
+NASA landed the rovers Sojourner, Spirit, Opportunity, Curiosity and Perseverance on Mars.
 """
-query = "how many rovers are currently exploring Mars"
+query = "which rovers did NASA land on Mars"
 answer = solver.get_best_passage(evidence=text, question=query)
 print("Answer:", answer)
-# Answer: NASA currently has two rovers (Curiosity and Perseverance), one lander (InSight), and one helicopter (Ingenuity) exploring the surface of Mars.
 ```
 
 ## Summarize a document

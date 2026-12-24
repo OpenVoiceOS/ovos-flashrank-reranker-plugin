@@ -49,7 +49,7 @@ To use a different model, set `model` in the object of the plugin:
 }
 ```
 
-Do not select the listwise model `rank_zephyr_7b_v1_full`. FlashRank returns no scores for it, and this plugin needs a score for each option.
+Do not select the listwise model `rank_zephyr_7b_v1_full`. FlashRank returns no scores for it, and this plugin needs a score for each option. [Issue 22](https://github.com/OpenVoiceOS/ovos-flashrank-reranker-plugin/issues/22) tracks this limit.
 
 ## Set a score threshold
 
