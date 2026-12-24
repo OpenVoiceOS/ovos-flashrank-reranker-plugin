@@ -74,7 +74,9 @@ print("Answer:", answer)
 
 ## Summarize a document
 
-`get_tldr` uses the full document as the query. It ranks the pieces of the document against it. It returns up to `max_sentences` pieces, one on each line, in rank order.
+`get_tldr` gives the document to FlashRank as the query and ranks the pieces of the document against it. It returns up to `max_sentences` pieces, one on each line, in rank order.
+
+FlashRank reads at most 512 tokens of the query and one piece together. Thus it ranks a long document against only a part of its text.
 
 The summarizer splits the document at each line break first. Each line counts as one paragraph, so put each paragraph on one line.
 
@@ -115,7 +117,7 @@ print(solver.get_spoken_answer("does the fish purr like a cat?"))
 ```python
 from ovos_flashrank_solver import FlashRankQACorpusSolver
 
-solver = FlashRankQACorpusSolver()
+solver = FlashRankQACorpusSolver({"model": "ms-marco-TinyBERT-L-2-v2"})
 solver.load_corpus({
     "what is a cat": "a cat is a feline",
     "what is a fish": "a fish lives in water",
@@ -134,7 +136,7 @@ plugins = find_reading_comprehension_solver_plugins()
 solver = plugins["ovos-evidence-solver-flashrank"]()
 ```
 
-The base classes of the plugin manager add `extract_answer`, `tldr` and `spoken_answer`. Without a `lang` argument, these methods first detect the language of the text. That step uses the language detection plugin of your OVOS configuration. Give `lang` to skip it, or call the methods in the table above.
+The base classes of the plugin manager add `extract_answer`, `tldr` and `spoken_answer`. Without a `lang` argument, these methods first detect the language of the text. That step uses the language detection plugin of your OVOS configuration. Give `lang` as a keyword argument, for example `lang="en"`, to skip it, or call the methods in the table above.
 
 ---
 [← Prev](models.md) · [Home](index.md)
