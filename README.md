@@ -18,7 +18,7 @@ uv pip install --prerelease=allow ovos-flashrank-reranker-plugin
 
 Use `--prerelease=allow`. The `min_conf` filter and a reading-comprehension entry point that loads are in prereleases only.
 
-Run the command in the environment that runs OpenVoiceOS. Then restart OpenVoiceOS. FlashRank downloads a model that it does not have, so the first load needs a network connection.
+Run the command in the environment that runs OpenVoiceOS. Then restart OpenVoiceOS. FlashRank stores the models in `/tmp`. When the model is not there, FlashRank downloads it, so that load needs a network connection. This includes the first load after the system clears `/tmp`.
 
 For Common Query, you also need the `ovos-common-query-pipeline-plugin` package and at least one Common Query skill.
 
@@ -55,7 +55,7 @@ See [Models and score threshold](docs/models.md) before you select a value.
 ```python
 from ovos_flashrank_solver import FlashRankMultipleChoiceSolver
 
-solver = FlashRankMultipleChoiceSolver()
+solver = FlashRankMultipleChoiceSolver({"model": "ms-marco-TinyBERT-L-2-v2"})
 answer = solver.select_answer("what is the speed of light", [
     "very fast", "10m/s", "the speed of light is C"
 ])

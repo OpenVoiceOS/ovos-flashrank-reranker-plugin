@@ -59,12 +59,7 @@ Give the keys to the constructor as a dictionary.
 ```python
 from ovos_flashrank_solver import FlashRankEvidenceSolverPlugin
 
-config = {
-    "lang": "en-us",
-    "min_conf": 0.4,
-    "n_answer": 1
-}
-solver = FlashRankEvidenceSolverPlugin(config)
+solver = FlashRankEvidenceSolverPlugin({"model": "ms-marco-TinyBERT-L-2-v2"})
 
 text = """Mars is the fourth planet from the Sun. It is a dusty, cold, desert world with a very thin atmosphere.
 Mars is also a dynamic planet with seasons, polar ice caps, canyons, extinct volcanoes, and evidence that it was even more active in the past.
@@ -80,6 +75,8 @@ print("Answer:", answer)
 ## Summarize a document
 
 `get_tldr` uses the full document as the query. It ranks the pieces of the document against it. It returns up to `max_sentences` pieces, one on each line, in rank order.
+
+The summarizer splits the document at each line break first. Each line counts as one paragraph, so put each paragraph on one line.
 
 | `strategy` | Pieces in the summary |
 | :--- | :--- |
@@ -102,7 +99,7 @@ with open("article.txt") as f:
 ```python
 from ovos_flashrank_solver import FlashRankCorpusSolver
 
-solver = FlashRankCorpusSolver()
+solver = FlashRankCorpusSolver({"model": "ms-marco-TinyBERT-L-2-v2"})
 solver.load_corpus([
     "a cat is a feline and likes to purr",
     "a dog is the human's best friend and loves to play",

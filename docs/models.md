@@ -49,7 +49,7 @@ To use a different model, set `model` in the object of the plugin:
 }
 ```
 
-The listwise model `rank_zephyr_7b_v1_full` needs the `flashrank[listwise]` extra. This plugin does not install that extra.
+Do not select the listwise model `rank_zephyr_7b_v1_full`. FlashRank returns no scores for it, and this plugin needs a score for each option.
 
 ## Set a score threshold
 
